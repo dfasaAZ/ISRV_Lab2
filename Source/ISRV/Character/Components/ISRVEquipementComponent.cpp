@@ -15,6 +15,10 @@ UISRVEquipementComponent::UISRVEquipementComponent()
 void UISRVEquipementComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	InitialReserveAmmo.Add(EEquipementSlots::SideArm, 100);
+	InitialReserveAmmo.Add(EEquipementSlots::PrimaryWeapon, 100);
+	InitialReserveAmmo.Add(EEquipementSlots::SecondaryWeapon, 100);
+	InitialReserveAmmo.Add(EEquipementSlots::Throwable, 100);
 	InitializeReserveAmmo();
 	if (!CachedCharacterPtr.IsValid())
 	{
@@ -113,6 +117,7 @@ void UISRVEquipementComponent::InitializeReserveAmmo()
 }
 void UISRVEquipementComponent::ReloadCurrentWeapon()
 {
+	UE_LOG(LogTemp, Warning, TEXT("MagComponent: Reload started. Reserve available: %d"), GetReserveAmmo(CurrentEquippedSlot));
 	if (!currentWeapon || !currentWeapon->GetMagComponent())
 	{
 		return;

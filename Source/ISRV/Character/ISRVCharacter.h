@@ -75,6 +75,9 @@ protected:
 	/** Mouse Look Input Action */
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* MouseLookAction;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	UInputAction* ReloadAction;
 
 protected:
 
@@ -93,7 +96,8 @@ protected:
 
 	void Shoot(const FInputActionValue& Value);
 public:
-
+	UFUNCTION(BlueprintCallable, Category="Input")
+	void Reload(const FInputActionValue& Value);
 	/** Handles move inputs from either controls or UI interfaces */
 	UFUNCTION(BlueprintCallable, Category="Input")
 	virtual void DoMove(float Right, float Forward);

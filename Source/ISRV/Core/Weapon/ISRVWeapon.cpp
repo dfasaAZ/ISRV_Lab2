@@ -26,8 +26,10 @@ AISRVWeapon::AISRVWeapon()
 
 void AISRVWeapon::MakeShot()
 {
-	if (!WeaponMag || !WeaponMag->ConsumeAmmo())
+	if (!WeaponMag || WeaponMag->NeedsReload())
 	{
+		UE_LOG(LogTemp, Warning, TEXT("MagComponent: Out of ammo! Cannot fire. Ammo: %d/%d"), WeaponMag->GetCurrentAmmo(), WeaponMag->GetMagazineCapacity());
+		GEngine->AddOnScreenDebugMessage(-1, 2.f, FColor::Red, TEXT("OUT OF AMMO!"));
 		return;
 	}
 	AISRVCharacter* Character = StaticCast<AISRVCharacter*>(GetOwner());
@@ -49,6 +51,9 @@ void AISRVWeapon::MakeShot()
 	FVector PlayerViewPoint;
 	FRotator PlayerViewRotator;
 	PlayerController->GetPlayerViewPoint(PlayerViewPoint, PlayerViewRotator);
-
+	
+	WeaponMag->ConsumeAmmo();
+	UE_LOG(LogTemp, Verbose, TEXT("Weapon %s: Fired shot. Ammo remaining: %d/%d"), *GetName(), WeaponMag->GetCurrentAmmo(), WeaponMag->GetMagazineCapacity());
+	GEngine->AddOnScreenDebugMessage(-1, 2.f, FColor::Red, TEXT("Shot performed"));
 	WeaponBarrel->Shot(PlayerViewPoint, PlayerViewRotator.RotateVector(FVector::ForwardVector), 0.f);
 }

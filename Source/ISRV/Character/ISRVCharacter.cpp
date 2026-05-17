@@ -97,6 +97,8 @@ void AISRVCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		// Looking
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AISRVCharacter::Look);
 		EnhancedInputComponent->BindAction(ShootAction, ETriggerEvent::Triggered, this, &AISRVCharacter::Shoot);
+		
+		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AISRVCharacter::Reload);
 	}
 	else
 	{
@@ -176,3 +178,14 @@ void AISRVCharacter::DoJumpEnd()
 	StopJumping();
 }
 #pragma endregion
+
+void AISRVCharacter::Reload(const FInputActionValue& Value)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Pressed reload"));
+	if (!IsValid(EquipementComponent))
+	{
+		return;
+	}
+	
+	EquipementComponent->ReloadCurrentWeapon();
+}
