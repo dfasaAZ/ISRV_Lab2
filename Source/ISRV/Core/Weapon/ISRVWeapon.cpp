@@ -17,13 +17,19 @@ AISRVWeapon::AISRVWeapon()
 
 	WeaponMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("WMesh"));
 	WeaponBarrel = CreateDefaultSubobject<UISRVWeaponBarellComponent>(TEXT("WBarrel"));
+	WeaponMag = CreateDefaultSubobject<UISRVWeaponMagComponent>(TEXT("WMag"));
 
 	WeaponMesh->SetupAttachment(RootComponent);
 	WeaponBarrel->SetupAttachment(WeaponMesh, SocketWeaponMuzzle);
+	WeaponMag->SetupAttachment(RootComponent);
 }
 
 void AISRVWeapon::MakeShot()
 {
+	if (!WeaponMag || !WeaponMag->ConsumeAmmo())
+	{
+		return;
+	}
 	AISRVCharacter* Character = StaticCast<AISRVCharacter*>(GetOwner());
 
 	auto* PlayerController = Character->GetController<APlayerController>();

@@ -15,7 +15,7 @@ UISRVEquipementComponent::UISRVEquipementComponent()
 void UISRVEquipementComponent::BeginPlay()
 {
 	Super::BeginPlay();
-
+	InitializeReserveAmmo();
 	if (!CachedCharacterPtr.IsValid())
 	{
 		return;
@@ -102,4 +102,62 @@ void UISRVEquipementComponent::EquipPreviousWeapon()
 	{
 		EquipItemInSlot(static_cast<EEquipementSlots>(PrevSlotIndex));
 	}
+}
+
+void UISRVEquipementComponent::InitializeReserveAmmo()
+{
+	for (const auto& AmmoPair : InitialReserveAmmo)
+	{
+		ReserveAmmoMap.Add(AmmoPair.Key, AmmoPair.Value);
+	}
+}
+void UISRVEquipementComponent::ReloadCurrentWeapon()
+{
+	if (!currentWeapon || !currentWeapon->GetMagComponent())
+	{
+		return;
+	}
+    
+	UISRVWeaponMagComponent* MagComp = currentWeapon->GetMagComponent();
+	int32 AvailableReserve = GetReserveAmmo(CurrentEquippedSlot);
+    
+	if (MagComp->CanReload(AvailableReserve))
+	{
+		int32 AmmoBeforeReload = MagComp->GetCurrentAmmo();
+		bool ReloadSuccess = MagComp->Reload(AvailableReserve);
+        
+		if (ReloadSuccess)
+		{
+			int32 AmmoConsumed = MagComp->GetCurrentAmmo() - AmmoBeforeReload;
+			ConsumeReserveAmmo(CurrentEquippedSlot, AmmoConsumed);
+		}
+	}
+}
+
+int32 UISRVEquipementComponent::GetReserveAmmo(EEquipementSlots Slot) const
+{
+	if (const int32* AmmoPtr = ReserveAmmoMap.Find(Slot))
+	{
+		return *AmmoPtr;
+	}
+	return 0;
+}
+
+bool UISRVEquipementComponent::ConsumeReserveAmmo(EEquipementSlots Slot, int32 Amount)
+{
+	if (int32* AmmoPtr = ReserveAmmoMap.Find(Slot))
+	{
+		if (*AmmoPtr >= Amount)
+		{
+			*AmmoPtr -= Amount;
+			return true;
+		}
+	}
+	return false;
+}
+
+void UISRVEquipementComponent::AddReserveAmmo(EEquipementSlots Slot, int32 Amount)
+{
+	int32& CurrentReserve = ReserveAmmoMap.FindOrAdd(Slot, 0);
+	CurrentReserve += Amount;
 }

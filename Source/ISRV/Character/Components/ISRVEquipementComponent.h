@@ -28,7 +28,13 @@ public:
 	void EquipPreviousWeapon();
 
 	FORCEINLINE AISRVWeapon* GetCurrentWeapon() const { return currentWeapon; };
-
+	void ReloadCurrentWeapon();
+    
+	void AddReserveAmmo(EEquipementSlots Slot, int32 Amount);
+    
+	int32 GetReserveAmmo(EEquipementSlots Slot) const;
+    
+	bool ConsumeReserveAmmo(EEquipementSlots Slot, int32 Amount);
 
 protected:
 	virtual void BeginPlay() override;
@@ -44,16 +50,23 @@ private:
 	};
 
 	void EquipItemInSlot(const EEquipementSlots& Slot);
+	void InitializeReserveAmmo();
 
 protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loadout")
 	TMap<EEquipementSlots, TSubclassOf<class AISRVWeapon>> WeaponLoadout;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Loadout")
+	TMap<EEquipementSlots, int32> InitialReserveAmmo;
 
 private:
 	AISRVWeapon* currentWeapon = nullptr;
 
 	TArray<AISRVWeapon*, TInlineAllocator<(uint8)EEquipementSlots::MAX>> WeaponArray;
+	
+	TMap<EEquipementSlots, int32> ReserveAmmoMap;
+   
 
 	EEquipementSlots PreviousEquippedSlot = EEquipementSlots::None;
 	EEquipementSlots CurrentEquippedSlot = EEquipementSlots::None;

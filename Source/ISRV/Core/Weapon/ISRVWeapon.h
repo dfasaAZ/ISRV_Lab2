@@ -7,6 +7,7 @@
 #include <GameFramework/Actor.h>
 
 #include "ISRV.h"
+#include "Components/ISRVWeaponMagComponent.h"
 
 #include "ISRVWeapon.generated.h"
 
@@ -20,6 +21,9 @@ class ISRV_API AISRVWeapon : public AActor
 	AISRVWeapon();
 
 #pragma region WEAPON_PROPERTIES
+	public:
+	FORCEINLINE UISRVWeaponMagComponent* GetMagComponent() const { return WeaponMag; }
+	
 protected:
 	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
 	TWeakObjectPtr<UAnimMontage> ReloadMontage;
@@ -32,7 +36,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	class UISRVWeaponBarellComponent* WeaponBarrel;
-
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	class UISRVWeaponMagComponent* WeaponMag;
 private:
 	uint32 CurrentAmmon = 0;
 
